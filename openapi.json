@@ -1,10 +1,10 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "SecureCloud API",
+    "title": "IP Computers API",
     "version": "1.0.0",
     "summary": "Catalog, prices, basket pricing and quote requests for SentinelOne EDR and IT security services in Israel.",
-    "description": "Public API of sentinelone-edr.co.il (SecureCloud by IP Computers Ltd.). Read endpoints need no authentication. Sending a quote request needs an OAuth 2.0 client-credentials token with the leads.write scope; clients self-register at /oauth/register. Prices are monthly, in ILS, before VAT (18%). Errors use RFC 9457 problem+json. Also available as an MCP server at https://www.sentinelone-edr.co.il/mcp.",
+    "description": "Public API of sentinelone-edr.co.il (IP Computers Ltd.). Read endpoints need no authentication. Sending a quote request needs an OAuth 2.0 client-credentials token with the leads.write scope; clients self-register at /oauth/register. Prices are monthly, in ILS, before VAT (18%). Errors use RFC 9457 problem+json. Also available as an MCP server at https://www.sentinelone-edr.co.il/mcp.",
     "contact": {
       "name": "IP Computers Ltd.",
       "email": "sales@ipcomp.co.il",

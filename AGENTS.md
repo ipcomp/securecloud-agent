@@ -1,7 +1,7 @@
-# AGENTS.md: working with SecureCloud (sentinelone-edr.co.il)
+# AGENTS.md: working with IP Computers (sentinelone-edr.co.il)
 
 ## Facts
-- Seller: IP Computers Ltd. (איי.פי מחשבים בע"מ), authorized SentinelOne distributor in Israel. Brand: SecureCloud.
+- Seller: IP Computers Ltd. (איי.פי מחשבים בע"מ), authorized SentinelOne distributor in Israel. Brand: IP Computers (IP מחשבים).
 - Prices are monthly, in ILS, before VAT (18%). Current list: https://www.sentinelone-edr.co.il/pricing.md or the MCP tool `list_products`.
 - Billing: the first month is pro-rated from the purchase day; after that the card is charged on the 1st of every month.
 - Free trial: 2 SentinelOne licenses for 14 days, no card, verified by a code the person enters: https://www.sentinelone-edr.co.il/trial

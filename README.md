@@ -1,6 +1,6 @@
-# SecureCloud agent kit
+# IP Computers agent kit
 
-Official agent resources for **[SecureCloud](https://www.sentinelone-edr.co.il/)** (sentinelone-edr.co.il), the online marketplace of IP Computers Ltd., authorized SentinelOne distributor in Israel. Buy SentinelOne Singularity EDR (Control, Complete, Complete + SOC 24/7) and complementary IT security and cloud services: NinjaOne RMM, online backup, Microsoft 365 backup, VPS servers, BlueNOC firewall monitoring and managed IT, billed monthly in ILS with an Israeli invoice.
+Official agent resources for **[IP Computers](https://www.sentinelone-edr.co.il/)** (sentinelone-edr.co.il), the online store of IP Computers Ltd. (איי.פי מחשבים בע"מ), authorized SentinelOne distributor in Israel. Buy SentinelOne Singularity EDR (Control, Complete, Complete + SOC 24/7) and complementary IT security and cloud services: NinjaOne RMM, online backup, Microsoft 365 backup, VPS servers, BlueNOC firewall monitoring and managed IT, billed monthly in ILS with an Israeli invoice.
 
 This repository holds what AI agents and coding assistants need to work with the service. It contains no application code and no secrets.
 
@@ -10,7 +10,7 @@ This repository holds what AI agents and coding assistants need to work with the
 |---|---|
 | [`skills/`](skills) | Agent Skills (`SKILL.md`): buy SentinelOne, start a free trial, request an IT quote |
 | [`AGENTS.md`](AGENTS.md) | Rules and facts for agents acting for a user |
-| [`.mcp.json`](.mcp.json) | MCP client config for the remote SecureCloud MCP server |
+| [`.mcp.json`](.mcp.json) | MCP client config for the remote IP Computers MCP server |
 | [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) | Agent plugin manifest (skills + MCP server) |
 | [`server.json`](server.json) | Entry in the official MCP Registry |
 | [`openapi.json`](openapi.json) | OpenAPI 3.1 description of the public REST API |
