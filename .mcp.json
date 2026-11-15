@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "securecloud": {
+      "type": "http",
+      "url": "https://www.sentinelone-edr.co.il/mcp"
+    }
+  }
+}

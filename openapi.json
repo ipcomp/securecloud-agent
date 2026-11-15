@@ -1,0 +1,1325 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SecureCloud API",
+    "version": "1.0.0",
+    "summary": "Catalog, prices, basket pricing and quote requests for SentinelOne EDR and IT security services in Israel.",
+    "description": "Public API of sentinelone-edr.co.il (SecureCloud by IP Computers Ltd.). Read endpoints need no authentication. Sending a quote request needs an OAuth 2.0 client-credentials token with the leads.write scope; clients self-register at /oauth/register. Prices are monthly, in ILS, before VAT (18%). Errors use RFC 9457 problem+json. Also available as an MCP server at https://www.sentinelone-edr.co.il/mcp.",
+    "contact": {
+      "name": "IP Computers Ltd.",
+      "email": "sales@ipcomp.co.il",
+      "url": "https://www.sentinelone-edr.co.il/developers"
+    },
+    "termsOfService": "https://www.sentinelone-edr.co.il/terms"
+  },
+  "servers": [
+    {
+      "url": "https://www.sentinelone-edr.co.il/api/v1",
+      "description": "Production"
+    },
+    {
+      "url": "https://www.sentinelone-edr.co.il/api/sandbox/v1",
+      "description": "Sandbox: same data and responses; POST /quote-requests never contacts the sales team"
+    }
+  ],
+  "x-api-lifecycle": {
+    "versioning": "URL path (/api/v1). Breaking changes only in a new major version.",
+    "deprecation": "A deprecated version keeps working for at least 6 months, announced with Deprecation and Sunset headers (RFC 9745, RFC 8594) and on https://www.sentinelone-edr.co.il/developers#versioning",
+    "policy": "https://www.sentinelone-edr.co.il/developers#versioning"
+  },
+  "externalDocs": {
+    "url": "https://www.sentinelone-edr.co.il/developers",
+    "description": "Developer guide"
+  },
+  "tags": [
+    {
+      "name": "catalog"
+    },
+    {
+      "name": "quotes"
+    },
+    {
+      "name": "info"
+    }
+  ],
+  "security": [
+    {},
+    {
+      "oauth2": [
+        "catalog.read"
+      ]
+    }
+  ],
+  "paths": {
+    "/products": {
+      "get": {
+        "operationId": "listProducts",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "List products and prices",
+        "description": "Every product and service with its monthly price in ILS before VAT, billing unit and page URL.",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Filter by category",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "endpoint",
+                "backup",
+                "cloud",
+                "monitor",
+                "manage",
+                "services"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque cursor from pagination.next_cursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Products",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "currency",
+                    "data",
+                    "pagination"
+                  ],
+                  "properties": {
+                    "currency": {
+                      "const": "ILS"
+                    },
+                    "vat_included": {
+                      "type": "boolean"
+                    },
+                    "vat_rate": {
+                      "type": "number"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Product"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    },
+                    "bundles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "operationId": "getProduct",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Get one product",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Product id",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "s1-control",
+                "s1-complete",
+                "s1-soc",
+                "m365",
+                "vps",
+                "backup",
+                "bluenoc",
+                "rmm",
+                "managed",
+                "install",
+                "awareness"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "operationId": "listCategories",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "List categories",
+        "responses": {
+          "200": {
+            "description": "Categories",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/search": {
+      "get": {
+        "operationId": "searchSite",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Search pages and guides",
+        "description": "Keyword search over the Hebrew product pages and guides (English keywords for common terms are mapped).",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Search words",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque cursor from pagination.next_cursor",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Results",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "pagination"
+                  ],
+                  "properties": {
+                    "query": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SearchResult"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/quotes": {
+      "post": {
+        "operationId": "priceBasket",
+        "tags": [
+          "quotes"
+        ],
+        "summary": "Price a basket",
+        "description": "Returns line totals, subtotal, VAT and monthly total, plus online_checkout_url when the basket can be bought online. Creates nothing.",
+        "security": [
+          {},
+          {
+            "oauth2": [
+              "quotes.write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key (UUID recommended). Retrying with the same key and body within 24 hours returns the original response with Idempotency-Replayed: true; a different body returns 422.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "items"
+                ],
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "item_id"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "item_id": {
+                          "type": "string",
+                          "enum": [
+                            "s1-control",
+                            "s1-complete",
+                            "s1-soc",
+                            "m365",
+                            "vps",
+                            "backup",
+                            "bluenoc",
+                            "rmm",
+                            "managed",
+                            "install",
+                            "awareness"
+                          ]
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000,
+                          "default": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "items": [
+                  {
+                    "item_id": "s1-complete",
+                    "quantity": 10
+                  },
+                  {
+                    "item_id": "rmm",
+                    "quantity": 10
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Priced basket",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/quote-requests": {
+      "post": {
+        "operationId": "sendQuoteRequest",
+        "tags": [
+          "quotes"
+        ],
+        "summary": "Send a quote request to sales",
+        "description": "Emails the sales team. Only with the person's consent. Set sandbox=true (or header Prefer: sandbox) to test without sending.",
+        "security": [
+          {
+            "oauth2": [
+              "leads.write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Unique key (UUID recommended). Retrying with the same key and body within 24 hours returns the original response with Idempotency-Replayed: true; a different body returns 422.",
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          },
+          {
+            "name": "Prefer",
+            "in": "header",
+            "required": false,
+            "description": "Send \"sandbox\" to test without delivering (or use the sandbox server)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sandbox"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email",
+                  "phone",
+                  "consent"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "minLength": 9,
+                    "maxLength": 20
+                  },
+                  "company": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "items": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "item_id"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "item_id": {
+                          "type": "string",
+                          "enum": [
+                            "s1-control",
+                            "s1-complete",
+                            "s1-soc",
+                            "m365",
+                            "vps",
+                            "backup",
+                            "bluenoc",
+                            "rmm",
+                            "managed",
+                            "install",
+                            "awareness"
+                          ]
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000,
+                          "default": 1
+                        }
+                      }
+                    }
+                  },
+                  "consent": {
+                    "type": "boolean",
+                    "const": true,
+                    "description": "The person agreed to share these details with the sales team"
+                  },
+                  "sandbox": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              },
+              "example": {
+                "name": "ישראל ישראלי",
+                "email": "it@example.co.il",
+                "phone": "050-0000000",
+                "message": "20 תחנות, SOC 24/7",
+                "consent": true,
+                "sandbox": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted. Poll status_url (also in the Location header) for the delivery status.",
+            "headers": {
+              "Location": {
+                "description": "Status URL",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteRequestJob"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/quote-requests/{id}": {
+      "get": {
+        "operationId": "getQuoteRequest",
+        "tags": [
+          "quotes"
+        ],
+        "summary": "Quote request status",
+        "description": "Status of a quote request created by the same OAuth client: queued, sent, failed or sandbox_accepted.",
+        "security": [
+          {
+            "oauth2": [
+              "leads.write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Id returned when the request was created",
+            "schema": {
+              "type": "string",
+              "pattern": "^qr_"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteRequestJob"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/trial": {
+      "get": {
+        "operationId": "getTrial",
+        "tags": [
+          "info"
+        ],
+        "summary": "Free trial details",
+        "responses": {
+          "200": {
+            "description": "Trial",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "licenses": {
+                      "type": "integer"
+                    },
+                    "days": {
+                      "type": "integer"
+                    },
+                    "card_required": {
+                      "type": "boolean"
+                    },
+                    "trial_url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/contact": {
+      "get": {
+        "operationId": "getContact",
+        "tags": [
+          "info"
+        ],
+        "summary": "Contact details",
+        "responses": {
+          "200": {
+            "description": "Contact",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "phone": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "whatsapp": {
+                      "type": "string"
+                    },
+                    "hours": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "oauth2": {
+        "type": "oauth2",
+        "description": "Client credentials. Register a client at https://www.sentinelone-edr.co.il/oauth/register (open, RFC 7591).",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://www.sentinelone-edr.co.il/oauth/token",
+            "refreshUrl": "https://www.sentinelone-edr.co.il/oauth/token",
+            "scopes": {
+              "catalog.read": "Read products, prices and search",
+              "quotes.write": "Price baskets (no order is created)",
+              "leads.write": "Send quote requests on behalf of a person who agreed"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Product": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "vendor",
+          "category",
+          "price_ils_before_vat",
+          "unit",
+          "quote_only",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "s1-control",
+              "s1-complete",
+              "s1-soc",
+              "m365",
+              "vps",
+              "backup",
+              "bluenoc",
+              "rmm",
+              "managed",
+              "install",
+              "awareness"
+            ],
+            "description": "Product id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "endpoint",
+              "backup",
+              "cloud",
+              "monitor",
+              "manage",
+              "services"
+            ]
+          },
+          "category_label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "price_ils_before_vat": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Monthly price in ILS before VAT; null when priced by quote"
+          },
+          "price_from": {
+            "type": "boolean"
+          },
+          "quote_only": {
+            "type": "boolean"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "endpoint",
+              "user",
+              "server",
+              "month",
+              "quote"
+            ]
+          },
+          "unit_label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "markdown_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "signup_pid": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "buy_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Direct online purchase URL (SentinelOne plans only)"
+          }
+        }
+      },
+      "SearchResult": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          }
+        }
+      },
+      "Quote": {
+        "type": "object",
+        "required": [
+          "currency",
+          "lines",
+          "monthly_subtotal_ils",
+          "vat_ils",
+          "monthly_total_with_vat_ils",
+          "quote_request_url"
+        ],
+        "properties": {
+          "currency": {
+            "const": "ILS"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "unit_price_ils": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "line_total_ils": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "quote_only": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "monthly_subtotal_ils": {
+            "type": "number"
+          },
+          "vat_rate": {
+            "type": "number"
+          },
+          "vat_ils": {
+            "type": "number"
+          },
+          "monthly_total_with_vat_ils": {
+            "type": "number"
+          },
+          "items_priced_by_quote": {
+            "type": "integer"
+          },
+          "online_checkout_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "quote_request_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "billing_note": {
+            "type": "string"
+          },
+          "next_step": {
+            "type": "string"
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "required": [
+          "limit",
+          "has_more",
+          "next_cursor"
+        ],
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as ?cursor= to get the next page; null on the last page"
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "integer"
+          }
+        }
+      },
+      "QuoteRequestJob": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "status_url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "sent",
+              "failed",
+              "sandbox_accepted"
+            ]
+          },
+          "sandbox": {
+            "type": "boolean"
+          },
+          "basket": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "reply_by": {
+            "type": "string"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code",
+            "enum": [
+              "bad_request",
+              "unauthorized",
+              "forbidden",
+              "not_found",
+              "method_not_allowed",
+              "conflict",
+              "payload_too_large",
+              "validation_failed",
+              "rate_limited",
+              "internal_error",
+              "delivery_failed"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "invalid_params": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Error (RFC 9457 problem details)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Rate limit exceeded",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          "RateLimit": {
+            "$ref": "#/components/headers/RateLimit"
+          },
+          "RateLimit-Policy": {
+            "$ref": "#/components/headers/RateLimitPolicy"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "RateLimit": {
+        "description": "IETF RateLimit header: remaining requests (r) and seconds to reset (t)",
+        "schema": {
+          "type": "string"
+        },
+        "example": "\"api\";r=119;t=42"
+      },
+      "RateLimitPolicy": {
+        "description": "IETF RateLimit-Policy header: quota (q) per window (w) in seconds",
+        "schema": {
+          "type": "string"
+        },
+        "example": "\"api\";q=120;w=60"
+      }
+    }
+  }
+}

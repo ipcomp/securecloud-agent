@@ -1,0 +1,12 @@
+{
+  "name": "securecloud",
+  "version": "1.0.0",
+  "description": "Buy and price SentinelOne EDR and IT security services in Israel through SecureCloud (sentinelone-edr.co.il): skills plus the remote MCP server.",
+  "author": { "name": "IP Computers Ltd.", "email": "sales@ipcomp.co.il", "url": "https://www.sentinelone-edr.co.il/" },
+  "homepage": "https://www.sentinelone-edr.co.il/developers",
+  "repository": "https://github.com/ipcomp/securecloud-agent",
+  "license": "MIT",
+  "keywords": ["sentinelone", "edr", "security", "israel", "mcp", "quote"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}
